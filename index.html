@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>聚一下 · 北京地铁选片聚会</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── TOKENS ───────────────────────────────────────────────── */
+    :root, [data-theme="light"] {
+      --bg:              #f5f4ef;
+      --surface:         #f9f8f4;
+      --surface-2:       #fdfcfa;
+      --surface-off:     #edeae3;
+      --surface-dyn:     #e3e0d8;
+      --divider:         #d9d6ce;
+      --border:          #cdc9c0;
+      --text:            #25221a;
+      --text-m:          #76746c;
+      --text-f:          #b5b2aa;
+      --text-inv:        #f9f8f4;
+      --primary:         #c45c1a;
+      --primary-h:       #a84c14;
+      --primary-hl:      #f0d8c8;
+      --accent:          #01696f;
+      --success:         #3d7220;
+      --error:           #a12424;
+      --r-sm: .375rem; --r-md: .5rem; --r-lg: .75rem; --r-xl: 1rem; --r-full: 9999px;
+      --sh-sm: 0 1px 2px oklch(.2 .02 60/.06);
+      --sh-md: 0 4px 12px oklch(.2 .02 60/.09);
+      --sh-lg: 0 12px 32px oklch(.2 .02 60/.14);
+      --ease: 180ms cubic-bezier(.16,1,.3,1);
+      --xs:  clamp(.75rem,.7rem + .25vw,.875rem);
+      --sm:  clamp(.875rem,.8rem + .35vw,1rem);
+      --base:clamp(1rem,.95rem + .25vw,1.125rem);
+      --lg:  clamp(1.125rem,1rem + .75vw,1.5rem);
+      --xl:  clamp(1.5rem,1.2rem + 1.25vw,2.25rem);
+      --2xl: clamp(2rem,1.2rem + 2.5vw,3.5rem);
+      --fd: 'Noto Serif SC', Georgia, serif;
+      --fb: 'Inter', 'Helvetica Neue', sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg:          #161512;
+      --surface:     #1b1a16;
+      --surface-2:   #1f1e1a;
+      --surface-off: #191814;
+      --surface-dyn: #2a2924;
+      --divider:     #24221e;
+      --border:      #35332d;
+      --text:        #cac8c2;
+      --text-m:      #76746c;
+      --text-f:      #56544e;
+      --text-inv:    #1b1a16;
+      --primary:     #e07a44;
+      --primary-h:   #f09060;
+      --primary-hl:  #48281a;
+      --accent:      #4f98a3;
+      --success:     #62a03a;
+      --error:       #d15555;
+      --sh-sm: 0 1px 3px oklch(0 0 0/.28);
+      --sh-md: 0 4px 14px oklch(0 0 0/.38);
+      --sh-lg: 0 12px 36px oklch(0 0 0/.48);
+    }
+
+    /* ── RESET ────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust:none; text-size-adjust:none; -webkit-font-smoothing:antialiased; scroll-behavior:smooth; }
+    body { min-height:100dvh; font-family:var(--fb); font-size:var(--base); color:var(--text); background:var(--bg); line-height:1.6; transition:background var(--ease),color var(--ease); }
+    img,svg { display:block; max-width:100%; }
+    button { cursor:pointer; background:none; border:none; font:inherit; color:inherit; }
+    input  { font:inherit; color:inherit; }
+    a,button,[role=button],input { transition:color var(--ease),background var(--ease),border-color var(--ease),box-shadow var(--ease); }
+    :focus-visible { outline:2px solid var(--primary); outline-offset:3px; border-radius:var(--r-sm); }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+
+
+    /* KEY GATE */
+    .key-gate {
+      position: fixed; inset: 0; z-index: 500;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+      transition: opacity .3s ease;
+    }
+    .key-gate.gone { opacity: 0; pointer-events: none; }
+    .key-gate-inner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 2rem 1.75rem;
+      max-width: 400px; width: 100%;
+      box-shadow: var(--sh-lg);
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: .75rem;
+    }
+    .key-gate-icon {
+      width: 56px; height: 56px;
+      border-radius: var(--r-xl);
+      background: var(--primary-hl);
+      color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: .25rem;
+    }
+    .key-gate-title { font-family: var(--fd); font-size: var(--xl); font-weight: 700; letter-spacing: -.02em; }
+    .key-gate-desc { font-size: var(--sm); color: var(--text-m); line-height: 1.7; }
+    .key-gate-desc a { color: var(--primary); }
+    .key-form { width: 100%; display: flex; flex-direction: column; gap: .6rem; margin-top: .25rem; text-align: left; }
+    .key-field label { display: block; font-size: var(--xs); font-weight: 600; color: var(--text-m); margin-bottom: .25rem; text-transform: uppercase; letter-spacing: .06em; }
+    .key-input {
+      width: 100%; padding: .55rem .75rem;
+      border: 1px solid var(--border); border-radius: var(--r-md);
+      background: var(--bg); font-size: var(--sm); font-family: monospace;
+      letter-spacing: .02em;
+    }
+    .key-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-hl); outline: none; }
+    .btn-start {
+      width: 100%; margin-top: .25rem;
+      padding: .7rem 1rem; background: var(--primary); color: var(--text-inv);
+      border-radius: var(--r-lg); font-size: var(--sm); font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: .45rem;
+    }
+    .btn-start:hover { background: var(--primary-h); box-shadow: var(--sh-md); }
+    .btn-start:active { transform: scale(.98); }
+    .key-hint { font-size: var(--xs); color: var(--text-f); text-align: center; margin-top: .1rem; }
+
+    /* ── SHELL ────────────────────────────────────────────────── */
+    .shell { display:grid; grid-template-rows:56px 1fr; min-height:100dvh; }
+
+    /* NAV */
+    .nav {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 clamp(1rem,4vw,2rem);
+      background:var(--surface); border-bottom:1px solid var(--divider);
+      position:sticky; top:0; z-index:100;
+    }
+    .logo { display:flex; align-items:center; gap:.5rem; text-decoration:none; color:var(--text); }
+    .logo svg { color:var(--primary); flex-shrink:0; }
+    .logo-name { font-family:var(--fd); font-size:var(--lg); font-weight:700; letter-spacing:-.02em; }
+    .logo-tag  { font-size:var(--xs); color:var(--text-m); margin-left:.15rem; }
+    .nav-r { display:flex; align-items:center; gap:.5rem; }
+    .icon-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; border-radius:var(--r-md); color:var(--text-m); }
+    .icon-btn:hover { background:var(--surface-off); color:var(--text); }
+
+    /* LAYOUT */
+    .layout { display:grid; grid-template-columns:400px 1fr; height:calc(100dvh - 56px); overflow:hidden; }
+    @media (max-width:780px) {
+      .layout { grid-template-columns:1fr; grid-template-rows:auto 1fr; height:auto; overflow:visible; }
+    }
+
+    /* SIDEBAR */
+    .side {
+      background:var(--surface); border-right:1px solid var(--divider);
+      overflow-y:auto; display:flex; flex-direction:column;
+    }
+    .side::-webkit-scrollbar { width:3px; }
+    .side::-webkit-scrollbar-thumb { background:var(--divider); border-radius:2px; }
+
+    .side-head { padding:1.25rem 1.5rem 1rem; border-bottom:1px solid var(--divider); }
+    .side-head h1 { font-family:var(--fd); font-size:var(--xl); font-weight:700; line-height:1.2; letter-spacing:-.02em; }
+    .side-head p  { font-size:var(--sm); color:var(--text-m); margin-top:.3rem; }
+    .badge-bj {
+      display:inline-flex; align-items:center; gap:.3rem;
+      background:var(--primary-hl); color:var(--primary);
+      font-size:var(--xs); font-weight:600; padding:2px 10px;
+      border-radius:var(--r-full); margin-bottom:.5rem;
+    }
+
+    /* SECTION */
+    .sec { padding:1.1rem 1.5rem; border-bottom:1px solid var(--divider); }
+    .sec-label {
+      display:flex; align-items:center; gap:.45rem;
+      font-size:var(--xs); font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+      color:var(--text-m); margin-bottom:.75rem;
+    }
+    .sec-num {
+      width:18px; height:18px; border-radius:var(--r-full);
+      background:var(--primary); color:var(--text-inv);
+      font-size:10px; font-weight:700;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .sec-num.done { background:var(--success); }
+
+    /* PERSON ROWS */
+    .person-list { display:flex; flex-direction:column; gap:.5rem; }
+    .p-row { display:grid; grid-template-columns:26px 1fr auto; align-items:center; gap:.45rem; animation:fadeDown .22s ease; }
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+    .p-dot { width:26px; height:26px; border-radius:var(--r-full); font-size:12px; font-weight:700; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .p-input {
+      padding:.45rem .65rem; border:1px solid var(--border); border-radius:var(--r-md);
+      background:var(--bg); font-size:var(--sm); width:100%;
+    }
+    .p-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-hl); outline:none; }
+    .p-input::placeholder { color:var(--text-f); }
+    .btn-rm { width:26px; height:26px; border-radius:var(--r-md); color:var(--text-f); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .btn-rm:hover { background:color-mix(in oklch,var(--error) 12%,transparent); color:var(--error); }
+
+    .btn-add {
+      display:flex; align-items:center; gap:.45rem;
+      padding:.45rem .65rem; border:1px dashed var(--border); border-radius:var(--r-md);
+      font-size:var(--sm); color:var(--text-m); width:100%; margin-top:.4rem;
+    }
+    .btn-add:hover { border-color:var(--primary); color:var(--primary); background:var(--primary-hl); }
+
+    /* CTA */
+    .btn-go {
+      margin:1.1rem 1.5rem; width:calc(100% - 3rem);
+      padding:.7rem 1rem; background:var(--primary); color:var(--text-inv);
+      border-radius:var(--r-lg); font-size:var(--sm); font-weight:600;
+      display:flex; align-items:center; justify-content:center; gap:.45rem;
+    }
+    .btn-go:hover { background:var(--primary-h); box-shadow:var(--sh-md); }
+    .btn-go:active { transform:scale(.98); }
+    .btn-go:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+    .btn-go .spin { width:15px; height:15px; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:rot .65s linear infinite; display:none; }
+    @keyframes rot { to { transform:rotate(360deg); } }
+    .btn-go.loading .spin { display:block; }
+    .btn-go.loading .bt  { opacity:.7; }
+
+    /* API BANNER */
+    
+    .api-bar strong { color:var(--primary); }
+    .api-bar a { color:var(--primary); }
+    
+    
+    .key-in:focus { border-color:var(--primary); outline:none; }
+    
+    .btn-key:hover { background:var(--primary-h); }
+
+    /* RESULTS */
+    .results { flex:1; padding:0 1.5rem 1.5rem; display:none; }
+    .results.on { display:block; }
+    .res-head {
+      font-size:var(--xs); font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+      color:var(--text-m); margin-bottom:.65rem; padding-top:1.1rem;
+      display:flex; align-items:center; gap:.35rem;
+    }
+    .res-badge { background:var(--primary-hl); color:var(--primary); border-radius:var(--r-full); padding:0 .35rem; font-size:var(--xs); font-weight:700; }
+
+    /* MALL CARDS */
+    .mall-list { display:flex; flex-direction:column; gap:.55rem; }
+    .mall-card {
+      border:1px solid var(--border); border-radius:var(--r-lg);
+      padding:.8rem .9rem; background:var(--surface-2);
+      cursor:pointer;
+      transition:border-color var(--ease),box-shadow var(--ease),background var(--ease);
+      position:relative;
+    }
+    .mall-card:hover { border-color:var(--primary); box-shadow:var(--sh-sm); }
+    .mall-card.sel { border-color:var(--primary); background:var(--primary-hl); box-shadow:var(--sh-md); }
+
+    .rank-chip {
+      position:absolute; top:.75rem; right:.8rem;
+      width:22px; height:22px; border-radius:var(--r-full);
+      font-size:11px; font-weight:700; color:#fff;
+      display:flex; align-items:center; justify-content:center;
+    }
+
+    .mc-top { display:flex; align-items:flex-start; gap:.5rem; padding-right:28px; }
+    .mc-name { font-size:var(--sm); font-weight:600; color:var(--text); line-height:1.3; }
+    .mc-sub  { font-size:var(--xs); color:var(--text-m); margin-top:.18rem; }
+
+    .mc-total {
+      margin-top:.55rem;
+      display:flex; align-items:center; gap:.3rem;
+      font-size:var(--xs); color:var(--text-m);
+    }
+    .mc-total strong { color:var(--primary); font-size:var(--sm); font-weight:700; }
+
+    .mc-people { margin-top:.55rem; display:none; flex-direction:column; gap:.2rem; padding-top:.55rem; border-top:1px solid var(--divider); }
+    .mall-card.sel .mc-people { display:flex; }
+    .mc-person-row { display:flex; align-items:center; justify-content:space-between; font-size:var(--xs); color:var(--text-m); }
+    .mc-person-l   { display:flex; align-items:center; gap:.35rem; }
+    .mc-dot        { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+    .mc-time       { color:var(--primary); font-weight:600; }
+
+    .cinema-line {
+      margin-top:.55rem; padding:.4rem .6rem;
+      background:color-mix(in oklch,var(--accent) 10%,transparent);
+      border-radius:var(--r-md);
+      font-size:var(--xs); color:var(--accent);
+      display:flex; align-items:center; gap:.35rem;
+    }
+
+    /* MAP */
+    .map-wrap { position:relative; background:var(--surface-off); overflow:hidden; }
+    #amap { width:100%; height:100%; min-height:400px; }
+    .map-placeholder {
+      position:absolute; inset:0;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.75rem;
+      pointer-events:none; transition:opacity .35s;
+    }
+    .map-placeholder.gone { opacity:0; }
+    .map-placeholder-icon { font-size:2.8rem; opacity:.35; }
+    .map-placeholder-text { font-size:var(--sm); color:var(--text-m); text-align:center; max-width:24ch; }
+
+    /* TOAST */
+    .toast {
+      position:fixed; bottom:1.25rem; left:50%;
+      transform:translateX(-50%) translateY(8px);
+      background:var(--text); color:var(--text-inv);
+      padding:.55rem 1.1rem; border-radius:var(--r-full);
+      font-size:var(--sm); font-weight:500; box-shadow:var(--sh-lg);
+      z-index:300; opacity:0; pointer-events:none;
+      transition:opacity .22s,transform .22s;
+    }
+    .toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* EMPTY */
+    .empty { display:flex; flex-direction:column; align-items:center; text-align:center; padding:2rem 1rem; color:var(--text-m); }
+    .empty-icon { font-size:2.2rem; opacity:.4; margin-bottom:.6rem; }
+    .empty p { font-size:var(--sm); max-width:26ch; line-height:1.5; }
+
+    @media (max-width:780px) {
+      .map-wrap { height:52vw; min-height:220px; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="#" class="logo" aria-label="聚一下首页">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <circle cx="13" cy="13" r="12" stroke="currentColor" stroke-width="1.5"/>
+        <!-- 地铁轨道 -->
+        <path d="M4 13 Q13 8 22 13" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M4 13 Q13 18 22 13" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- 中心汇聚点 -->
+        <circle cx="13" cy="13" r="2.5" fill="currentColor"/>
+        <!-- 人 -->
+        <circle cx="7"  cy="11" r="1.5" fill="currentColor" opacity=".65"/>
+        <circle cx="19" cy="11" r="1.5" fill="currentColor" opacity=".65"/>
+      </svg>
+      <span>
+        <span class="logo-name">聚一下</span>
+        <span class="logo-tag">北京 · 地铁 · 看电影</span>
+      </span>
+    </a>
+    <div class="nav-r">
+      <button class="icon-btn" data-theme-toggle aria-label="切换深浅色">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="side" role="complementary">
+
+      <div class="side-head">
+        <div class="badge-bj">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          北京专属 · 地铁出行
+        </div>
+        <h1>找到大家都方便的商圈</h1>
+        <p>输入每个人的<strong style="color:var(--primary)">地铁站</strong>，推荐总通行时长最短的 Top 3 商圈</p>
+      </div>
+
+        
+      <!-- KEY GATE -->
+      <div id="keyGate" class="key-gate">
+        <div class="key-gate-inner">
+          <div class="key-gate-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          </div>
+          <h2 class="key-gate-title">输入你的高德 API Key</h2>
+          <p class="key-gate-desc">
+            本产品需要高德地图服务支持。<br>
+            前往 <a href="https://lbs.amap.com/" target="_blank" rel="noopener">lbs.amap.com</a> 免费申请，<br>
+            填入 JS API Key 和安全密钥后开始使用。
+          </p>
+          <div class="key-form">
+            <div class="key-field">
+              <label for="jsKeyIn">JS API Key</label>
+              <input id="jsKeyIn" type="text" class="key-input" placeholder="例：751de505512a83d..." autocomplete="off" spellcheck="false">
+            </div>
+            <div class="key-field">
+              <label for="secKeyIn">安全密钥（securityJsCode）</label>
+              <input id="secKeyIn" type="text" class="key-input" placeholder="例：a716efebca6a358..." autocomplete="off" spellcheck="false">
+            </div>
+            <button class="btn-start" onclick="startWithKey()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              开始使用
+            </button>
+            <p class="key-hint">Key 仅在本地使用，不会上传或存储到任何服务器</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="sec">
+        <div class="sec-label"><span class="sec-num" id="n1">1</span>大家分别在哪个地铁站？</div>
+        <div class="person-list" id="pList"></div>
+        <button class="btn-add" onclick="addP()" id="addBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          再加一个人
+        </button>
+      </div>
+
+      <!-- CTA -->
+      <button class="btn-go" id="goBtn" onclick="go()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span class="bt">找最佳商圈</span>
+        <div class="spin"></div>
+      </button>
+
+      <!-- RESULTS -->
+      <div class="results" id="results">
+        <div class="res-head">推荐商圈 <span class="res-badge" id="resCnt">0</span></div>
+        <div class="mall-list" id="mallList"></div>
+      </div>
+
+    </aside>
+
+    <!-- MAP -->
+    <main class="map-wrap">
+      <div id="amap"></div>
+      <div class="map-placeholder" id="placeholder">
+        <div class="map-placeholder-icon">🗺️</div>
+        <div class="map-placeholder-text">填入位置后<br>地图将在此展示</div>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ── THEME ───────────────────────────────── */
+(function(){
+  const btn=document.querySelector('[data-theme-toggle]'),r=document.documentElement;
+  let d=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+  r.setAttribute('data-theme',d);
+  function icon(mode){ btn.innerHTML=mode==='dark'
+    ?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+    :'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'; }
+  icon(d);
+  btn.addEventListener('click',()=>{ d=d==='dark'?'light':'dark'; r.setAttribute('data-theme',d); icon(d); });
+})();
+
+/* ── BEIJING MALL DATA ───────────────────── */
+// 内置 10 个北京有电影院的核心大商圈
+// lnglat: 商圈坐标; subwayLine/station: 直连地铁
+const MALLS = [
+  {
+    id:'hsh', name:'朝阳合生汇',
+    desc:'东四环 · 九龙山商圈',
+    lnglat:[116.494, 39.889],
+    subway:'地铁14号线 九龙山站',
+    cinema:'大地影院（合生汇IMAX店）',
+    tags:['美食广场','21区BLOCK街区','星巴克臻选']
+  },
+  {
+    id:'wjindigo', name:'颐堤港 INDIGO',
+    desc:'酒仙桥 · 望京商圈',
+    lnglat:[116.499, 39.971],
+    subway:'地铁14号线 将台站',
+    cinema:'CGV星星影城（颐堤港ScreenX店）',
+    tags:['798艺术区旁','设计感购物中心','SKY餐厅']
+  },
+  {
+    id:'sanlitun', name:'三里屯太古里',
+    desc:'工体 · 三里屯商圈',
+    lnglat:[116.454, 39.933],
+    subway:'地铁10号线 团结湖站 / 地铁6号线 呼家楼站',
+    cinema:'美嘉欢乐影城（三里屯太古里南区）',
+    tags:['潮流地标','酒吧街','国际大牌']
+  },
+  {
+    id:'wjsoho', name:'望京SOHO·华彩',
+    desc:'望京核心商圈',
+    lnglat:[116.481, 39.987],
+    subway:'地铁14号线 望京站 / 地铁15号线 望京东站',
+    cinema:'新影联·华谊兄弟影院（望京华彩店）',
+    tags:['扎哈·哈迪德设计','科技互联网氛围','网红打卡']
+  },
+  {
+    id:'chaydyc', name:'朝阳大悦城',
+    desc:'朝阳北路 · 青年路商圈',
+    lnglat:[116.502, 39.936],
+    subway:'地铁6号线 青年路站（B口直通B1）',
+    cinema:'金逸影城（朝阳大悦城IMAX激光店）',
+    tags:['年轻潮流','主题展览','B1美食食堂']
+  },
+  {
+    id:'xidan', name:'西单大悦城',
+    desc:'西单商圈',
+    lnglat:[116.375, 39.913],
+    subway:'地铁1号线/4号线 西单站',
+    cinema:'首都电影院（西单店 LED巨幕）',
+    tags:['西单核心','老佛爷百货旁','购物氛围最旺']
+  },
+  {
+    id:'wangfujing', name:'王府井 apm',
+    desc:'王府井商圈',
+    lnglat:[116.414, 39.919],
+    subway:'地铁1号线/8号线 王府井站',
+    cinema:'百老汇影城（apm购物中心6层）',
+    tags:['王府井步行街','东方新天地旁','精选艺术院线']
+  },
+  {
+    id:'lansegang', name:'蓝色港湾',
+    desc:'朝阳公园商圈',
+    lnglat:[116.470, 39.941],
+    subway:'地铁6号线 朝阳公园站',
+    cinema:'珠影耳东传奇影城（蓝色港湾G层）',
+    tags:['欧式购物公园','亲子友好','湖景餐厅']
+  },
+  {
+    id:'guomao', name:'国贸·华贸中心',
+    desc:'CBD 国贸商圈',
+    lnglat:[116.461, 39.909],
+    subway:'地铁1号线/10号线 国贸站',
+    cinema:'万达影城（CBD万达广场IMAX店）',
+    tags:['CBD核心','SKP旁','高端商圈']
+  },
+  {
+    id:'zkl', name:'中关村欧美汇',
+    desc:'海淀 · 中关村商圈',
+    lnglat:[116.318, 39.983],
+    subway:'地铁4号线/10号线 海淀黄庄站（B1直通）',
+    cinema:'金逸影城（中关村店）',
+    tags:['科技圈聚集','学生活力','欧美汇地下直通']
+  },
+];
+
+const COLORS = ['#c45c1a','#01696f','#7a39bb','#437a22','#006494','#a13544','#d19900','#964219'];
+
+/* ── STATE ───────────────────────────────── */
+let persons = [], pid = 0;
+let amapOn = false, map = null, geocoder = null;
+let mMarkers = [], pMarkers = [];
+let selId = null;
+let lastMalls = [];
+
+/* ── PERSONS ─────────────────────────────── */
+function addP() {
+  if (persons.length >= 8) { toast('最多 8 人'); return; }
+  persons.push({ id:++pid, addr:'', lnglat:null });
+  renderP();
+}
+function rmP(id) { persons=persons.filter(p=>p.id!==id); renderP(); }
+function setAddr(id,v){ const p=persons.find(x=>x.id===id); if(p){p.addr=v;p.lnglat=null;} }
+
+function renderP() {
+  const el = document.getElementById('pList');
+  el.innerHTML = '';
+  persons.forEach((p,i)=>{
+    const c = COLORS[i%COLORS.length];
+    const row = document.createElement('div');
+    row.className = 'p-row';
+    row.innerHTML = `
+      <div class="p-dot" style="background:${c}" aria-hidden="true">${i+1}</div>
+      <input class="p-input" type="text" value="${p.addr}"
+        placeholder="输入地铁站名，如：望京、国贸"
+        aria-label="第${i+1}人位置"
+        onchange="setAddr(${p.id},this.value)"
+        onblur="setAddr(${p.id},this.value)">
+      ${persons.length>2
+        ? `<button class="btn-rm" onclick="rmP(${p.id})" aria-label="删除">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+           </button>`
+        : '<div style="width:26px"></div>'}`;
+    el.appendChild(row);
+  });
+  document.getElementById('addBtn').style.display = persons.length>=8?'none':'flex';
+}
+
+/* ── API KEY ─────────────────────────────── */
+
+
+/* ── MAP INIT ────────────────────────────── */
+function initMap() {
+  if (!window.AMap) return;
+  amapOn = true;
+  map = new AMap.Map('amap', {
+    zoom: 11, center: [116.407, 39.904],
+    mapStyle: document.documentElement.dataset.theme==='dark'?'amap://styles/dark':'amap://styles/normal'
+  });
+  geocoder = new AMap.Geocoder({ city:'北京', radius:5000 });
+  document.getElementById('placeholder').classList.add('gone');
+}
+
+/* ── GEOCODE ─────────────────────────────── */
+async function geocodeAll() {
+  if (!amapOn) { demoGeo(); return; }
+  const ps = persons.map(p => {
+    if (!p.addr.trim()) return Promise.resolve(null);
+    return new Promise(res => {
+      geocoder.getLocation(p.addr, (status, result) => {
+        if (status==='complete' && result.geocodes.length) {
+          const loc = result.geocodes[0].location;
+          res({ id:p.id, lnglat:[loc.lng, loc.lat] });
+        } else res(null);
+      });
+    });
+  });
+  const rs = await Promise.all(ps);
+  rs.forEach(r=>{ if(r){ const p=persons.find(x=>x.id===r.id); if(p) p.lnglat=r.lnglat; } });
+}
+
+function demoGeo() {
+  // 为演示模式给每人一个北京真实坐标偏移
+  const bases = [
+    [116.397,39.909],[116.440,39.880],[116.350,39.935],
+    [116.480,39.960],[116.305,39.870],[116.500,39.830],
+    [116.420,39.950],[116.370,39.900]
+  ];
+  persons.forEach((p,i)=>{
+    if(p.addr.trim()) p.lnglat = bases[i % bases.length];
+  });
+}
+
+/* ── TRANSIT TIME ESTIMATE ───────────────── */
+// 用直线距离 × 修正系数估算地铁时间（分钟）
+// 北京地铁平均速度约 35km/h，含换乘等待约 8 分钟
+// 1度经纬 ≈ 85km(经) / 111km(纬)
+function estimateSubway(from, to) {
+  const dLng = (to[0]-from[0]) * 85;
+  const dLat = (to[1]-from[1]) * 111;
+  const straightKm = Math.sqrt(dLng*dLng + dLat*dLat);
+  const routeKm = straightKm * 1.35;
+  const trainMin = (routeKm / 35) * 60;
+  const entryMin = 8;
+  const transfers = routeKm > 14 ? 2 : routeKm > 6 ? 1 : 0;
+  const transferMin = transfers * 9;
+  const exitMin = 4;
+  return Math.round(trainMin + entryMin + transferMin + exitMin);
+}
+
+// 打车估算：直线距离 × 迂回系数1.2 ÷ 北京市区均速30km/h + 等车5min
+function estimateDriving(from, to) {
+  const dLng = (to[0]-from[0]) * 85;
+  const dLat = (to[1]-from[1]) * 111;
+  const straightKm = Math.sqrt(dLng*dLng + dLat*dLat);
+  const routeKm = straightKm * 1.2;
+  const driveMin = (routeKm / 30) * 60;
+  const waitMin = 5; // 等车时间
+  return Math.round(driveMin + waitMin);
+}
+
+// 返回 { transit, driving, recommended: 'transit'|'driving' }
+function estimateBoth(from, to) {
+  const transit = estimateSubway(from, to);
+  const driving = estimateDriving(from, to);
+  return { transit, driving, recommended: transit <= driving ? 'transit' : 'driving' };
+}
+
+/* ── REAL TRANSIT (AMap.Transfer) ─────────── */
+// 使用高德 JS API：AMap.Transfer（公交/地铁）和 AMap.Driving（打车）
+// map:null 表示不在地图上渲染路线，仅取时间数据
+async function realBothTimes(from, to) {
+  if (!amapOn) return estimateBoth(from, to);
+
+  const origin = new AMap.LngLat(from[0], from[1]);
+  const dest   = new AMap.LngLat(to[0],   to[1]);
+
+  // 并行查询两种方式
+  const [transitResult, drivingResult] = await Promise.all([
+    new Promise(res => {
+      const planner = new AMap.Transfer({ city: '北京', policy: AMap.TransferPolicy.LEAST_TIME });
+      planner.search(origin, dest, (status, result) => {
+        if (status === 'complete' && result.plans && result.plans.length > 0) {
+          res(Math.round(result.plans[0].time / 60));
+        } else {
+          res(null); // 查询失败则退回估算
+        }
+      });
+    }),
+    new Promise(res => {
+      const planner = new AMap.Driving({ map: null }); // map:null 不渲染
+      planner.search(origin, dest, (status, result) => {
+        if (status === 'complete' && result.routes && result.routes.length > 0) {
+          res(Math.round(result.routes[0].time / 60));
+        } else {
+          res(null);
+        }
+      });
+    }),
+  ]);
+
+  // 若 API 返回失败，退回估算值
+  const fallback = estimateBoth(from, to);
+  const transit = transitResult !== null ? transitResult : fallback.transit;
+  const driving = drivingResult !== null ? drivingResult : fallback.driving;
+  const recommended = transit <= driving ? 'transit' : 'driving';
+  return { transit, driving, recommended };
+}
+
+/* ── SCORE MALLS ─────────────────────────── */
+async function scoreMalls(validPersons) {
+  const scored = await Promise.all(MALLS.map(async mall => {
+    // 每个人获取 { transit, driving, recommended } 对象
+    const modes = await Promise.all(validPersons.map(p => realBothTimes(p.lnglat, mall.lnglat)));
+    // 每人取推荐方式的时间用于排序
+    const bestTimes = modes.map(m => m.recommended === 'transit' ? m.transit : m.driving);
+    const totalMins = bestTimes.reduce((a,b) => a+b, 0);
+    const maxMins   = Math.max(...bestTimes);
+    return { mall, modes, bestTimes, totalMins, maxMins };
+  }));
+
+  scored.sort((a,b) => a.totalMins !== b.totalMins ? a.totalMins - b.totalMins : a.maxMins - b.maxMins);
+  return scored.slice(0, 3);
+}
+
+/* ── RENDER RESULTS ──────────────────────── */
+function renderMalls(top3, validPersons) {
+  lastMalls = top3;
+  const panel = document.getElementById('results');
+  const list  = document.getElementById('mallList');
+  const cnt   = document.getElementById('resCnt');
+  panel.classList.add('on');
+  cnt.textContent = top3.length;
+  list.innerHTML = '';
+
+  const rankColors = ['#c45c1a','#8a8a8a','#a07040'];
+  const rankLabel  = ['最佳','次选','第三'];
+
+  top3.forEach((item, idx) => {
+    const { mall, bestTimes, totalMins } = item;
+    const card = document.createElement('div');
+    card.className = 'mall-card';
+    card.id = `mc-${mall.id}`;
+    card.setAttribute('role','button');
+    card.setAttribute('tabindex','0');
+    card.setAttribute('aria-label', `${mall.name}，总通行${totalMins}分钟，点击查看详情`);
+
+    const personRows = validPersons.map((p,i) => {
+      const m = item.modes[i];
+      const recTransit = m.recommended === 'transit';
+      const tStyle = recTransit
+        ? 'font-weight:700;color:var(--accent)'
+        : 'color:var(--text-m);text-decoration:line-through;opacity:.55';
+      const dStyle = !recTransit
+        ? 'font-weight:700;color:var(--primary)'
+        : 'color:var(--text-m);text-decoration:line-through;opacity:.55';
+      return `<div class="mc-person-row" style="align-items:flex-start;flex-direction:column;gap:.18rem;padding:.3rem 0">
+        <span class="mc-person-l" style="margin-bottom:.1rem">
+          <span class="mc-dot" style="background:${COLORS[i%COLORS.length]}"></span>
+          <span style="font-weight:500">人${i+1}</span>
+          <span style="color:var(--text-m);font-size:var(--xs)">${p.addr.slice(0,10)}</span>
+        </span>
+        <span style="display:flex;gap:.75rem;padding-left:1.1rem">
+          <span style="${tStyle};font-size:var(--xs)">🚇 地铁 ${m.transit} 分钟</span>
+          <span style="${dStyle};font-size:var(--xs)">🚗 打车 ${m.driving} 分钟</span>
+        </span>
+      </div>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="rank-chip" style="background:${rankColors[idx]}">${idx+1}</div>
+      <div class="mc-top">
+        <div>
+          <div class="mc-name">${mall.name}</div>
+          <div class="mc-sub">${mall.desc}</div>
+        </div>
+      </div>
+      <div class="mc-total">
+        🧮 所有人总通行时长：<strong>${totalMins} 分钟</strong>
+        <span style="margin-left:.3rem;color:var(--text-f)">（${rankLabel[idx]}）</span>
+      </div>
+      <div class="mc-people">${personRows}</div>
+      <div class="cinema-line">
+        🎬 ${mall.cinema}
+      </div>
+      <div style="margin-top:.45rem;font-size:var(--xs);color:var(--text-m)">
+        🚇 ${mall.subway}
+      </div>`;
+
+    card.onclick  = () => selectMall(mall.id);
+    card.onkeydown= e => { if(e.key==='Enter') selectMall(mall.id); };
+    list.appendChild(card);
+  });
+}
+
+function selectMall(id) {
+  selId = id;
+  document.querySelectorAll('.mall-card').forEach(c=>c.classList.remove('sel'));
+  const card = document.getElementById(`mc-${id}`);
+  if (card) { card.classList.add('sel'); card.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  if (amapOn) highlightMall(id);
+}
+
+/* ── MAP RENDERING ───────────────────────── */
+function renderMap(top3, validPersons) {
+  if (!amapOn) return;
+  mMarkers.forEach(m=>map.remove(m)); mMarkers=[];
+  pMarkers.forEach(m=>map.remove(m)); pMarkers=[];
+
+  // Person markers
+  validPersons.forEach((p,i)=>{
+    const c=COLORS[i%COLORS.length];
+    const m=new AMap.Marker({
+      position: p.lnglat,
+      content: `<div style="width:30px;height:30px;border-radius:50%;background:${c};color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,.2)">人${i+1}</div>`,
+      offset: new AMap.Pixel(-15,-15), title: p.addr
+    });
+    m.setMap(map); pMarkers.push(m);
+  });
+
+  // Mall markers (top3)
+  const rankColors=['#c45c1a','#8a8a8a','#a07040'];
+  top3.forEach((item,idx)=>{
+    const m=new AMap.Marker({
+      position: item.mall.lnglat,
+      content: `<div style="background:white;border:2px solid ${rankColors[idx]};border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;color:${rankColors[idx]};white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer">${idx+1} ${item.mall.name}</div>`,
+      offset: new AMap.Pixel(-40,-18), title: item.mall.name
+    });
+    m.on('click',()=>selectMall(item.mall.id));
+    m.setMap(map); mMarkers.push(m);
+  });
+
+  map.setFitView(null,false,[60,60,60,60]);
+  document.getElementById('placeholder').classList.add('gone');
+}
+
+function highlightMall(id) {
+  // 将地图中心移到选中商圈
+  const item = lastMalls.find(x=>x.mall.id===id);
+  if (item && map) map.setCenter(item.mall.lnglat);
+}
+
+/* ── MAIN GO ─────────────────────────────── */
+async function go() {
+  const filled = persons.filter(p=>p.addr.trim());
+  if (filled.length < 2) { toast('请至少填写 2 个人的位置'); return; }
+
+  const btn=document.getElementById('goBtn');
+  btn.classList.add('loading'); btn.disabled=true;
+
+  try {
+    toast('📍 解析位置中…');
+    await geocodeAll();
+
+    const valid = persons.filter(p=>p.lnglat);
+    if (valid.length < 2) { toast('❌ 无法识别地址，请填写更具体的位置'); return; }
+
+    toast('🚇 计算各商圈通行时长…');
+    const top3 = await scoreMalls(valid);
+
+    renderMalls(top3, valid);
+    renderMap(top3, valid);
+    selectMall(top3[0].mall.id);
+    toast(`✅ 推荐商圈：${top3[0].mall.name}（总时长最短）`);
+  } catch(e) {
+    console.error(e); toast('出错了，请检查地址后重试');
+  } finally {
+    btn.classList.remove('loading'); btn.disabled=false;
+  }
+}
+
+/* ── TOAST ───────────────────────────────── */
+let tt;
+function toast(msg) {
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('on');
+  clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('on'),2600);
+}
+
+/* ── KEY GATE LOGIC ─────────────────────────── */
+function startWithKey() {
+  const jsKey  = document.getElementById('jsKeyIn').value.trim();
+  const secKey = document.getElementById('secKeyIn').value.trim();
+  if (jsKey.length < 10) { toast('请填写有效的 JS API Key'); return; }
+  if (secKey.length < 10) { toast('请填写安全密钥（securityJsCode）'); return; }
+
+  window._AMapSecurityConfig = { securityJsCode: secKey };
+
+  const s = document.createElement('script');
+  s.src = 'https://webapi.amap.com/maps?v=2.0&key=' + jsKey + '&plugin=AMap.Geocoder,AMap.Transfer,AMap.Driving';
+  s.onload = function() {
+    initMap();
+    const gate = document.getElementById('keyGate');
+    gate.classList.add('gone');
+    setTimeout(function() { gate.style.display = 'none'; }, 320);
+    toast('✅ 地图已激活，开始规划吧！');
+  };
+  s.onerror = function() { toast('❌ Key 无效或网络错误，请检查后重试'); };
+  document.head.appendChild(s);
+}
+
+/* ── INIT ────────────────────────────────── */
+addP(); addP(); // 默认两人
+
+// 地图等用户输入 Key 后再初始化
+</script>
+
+
+
+</body>
+</html>
